@@ -1,35 +1,41 @@
 # ipld-eth-db
-Schemas and utils for IPLD ETH Postgres database
+
+PostgreSQL schemas and migrations for storing IPLD Ethereum data.
 
 ## Database UML
-![](vulcanize_db.png)
 
-## Run
+![Database schema diagram](vulcanize_db.png)
 
-* Remove any existing containers / volumes:
+## Run locally
 
-  ```bash
-  docker-compose down -v --remove-orphans
-  ```
+Run these commands from the repository root with Docker and Docker Compose installed. Use one of these setups at a time. Both bind the database to `127.0.0.1:8077` and use development credentials.
 
-* Spin up `ipld-eth-db` using an existing image:
+### Use the published migration image
 
-  * Update image source used for running the migrations in [docker-compose.yml](./docker-compose.yml) (if required).
+```bash
+docker compose up -d
+docker compose logs migrations
+```
 
-  * Run:
+The image tag and database settings are in [docker-compose.yml](./docker-compose.yml).
 
-    ```
-    docker-compose -f docker-compose.yml up
-    ```
+### Build the migration image from this checkout
 
-* Spin up `ipld-eth-db` using a locally built image:
+```bash
+docker compose -f docker-compose.test.yml up -d --build
+docker compose -f docker-compose.test.yml logs migrations
+```
 
-  * Update [Dockerfile](./Dockerfile) (if required).
+Use this setup to run migrations from the working tree. The [Dockerfile](./Dockerfile) downloads an x86-64 Goose executable.
 
-  * Update build context used for running the migrations in [docker-compose.test.yml](./docker-compose.test.yml) (if required).
+### Stop or reset
 
-  * Run:
+To stop the published-image setup and keep its database volume, run:
 
-    ```
-    docker-compose -f docker-compose.test.yml up --build
-    ```
+```bash
+docker compose stop
+```
+
+For the local-build setup, run `docker compose -f docker-compose.test.yml stop`. To resume, use the same Compose file you started with.
+
+To intentionally delete the local database and start fresh, run `docker compose down --volumes --remove-orphans` with the matching Compose file. This permanently deletes the database volume.
